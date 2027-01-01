@@ -1,0 +1,37 @@
+{
+  "id": "fastapi",
+  "name": "FastAPI REST API",
+  "category": "python",
+  "position": 2,
+  "enabled": true,
+  "version": "1.0.0",
+  "description": "FastAPI products API with Uvicorn and persistent SQLite storage.",
+  "strategy": "python",
+  "aliases": [
+    "python"
+  ],
+  "runtime": "Python",
+  "database": "SQLite",
+  "port": 8000,
+  "source": {
+    "type": "local",
+    "path": "files"
+  },
+  "requirements": {
+    "python": ">=3.10",
+    "venv": true,
+    "sqlite": ">=3.35"
+  },
+  "features": [
+    "Product CRUD",
+    "Pydantic request validation",
+    "Swagger documentation",
+    "Automated tests",
+    "Postman and REST Client"
+  ],
+  "deployment": {
+    "docker": true,
+    "render": true,
+    "github_actions": true
+  }
+}

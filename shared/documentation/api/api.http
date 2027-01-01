@@ -1,0 +1,42 @@
+@base = __URL__
+@products = {{base}}/api/v1/products
+
+### Service
+GET {{base}}/
+
+### Health
+GET {{base}}/health
+
+### Create
+# @name createProduct
+POST {{products}}
+Content-Type: application/json
+
+{"name":"Notebook","description":"A5","price":12.50,"quantity":3}
+
+### List
+GET {{products}}?page=1&limit=10&search=note&min_price=1&max_price=20&in_stock=true&sort=price&order=desc
+
+### Retrieve
+GET {{products}}/{{createProduct.response.body.$.data.id}}
+
+### Replace
+PUT {{products}}/{{createProduct.response.body.$.data.id}}
+Content-Type: application/json
+
+{"name":"Notebook","description":"A4","price":15,"quantity":2}
+
+### Change quantity
+PATCH {{products}}/{{createProduct.response.body.$.data.id}}
+Content-Type: application/json
+
+{"quantity":0}
+
+### Headers
+HEAD {{products}}
+
+### Allowed methods
+OPTIONS {{products}}
+
+### Delete
+DELETE {{products}}/{{createProduct.response.body.$.data.id}}

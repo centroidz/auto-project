@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Generate independent projects from local templates or Git snapshots."""
+import argparse
+from pathlib import Path
+import subprocess
+import sys
+
+if sys.version_info < (3, 10):
+    sys.exit("auto-project needs Python 3.10 or newer.")
+
+# Resolve the installed symlink even when invoked outside the checkout.
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from core.configuration import project_home
+from core.dependencies import inspect_tools, show_checks
+from core.menu import create, information, interactive_menu, list_templates
+from core.registry import Registry
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("template", nargs="?", help="template ID, alias, doctor, list or info")
+    parser.add_argument("name", nargs="?", help="project slug, or template ID for info")
+    parser.add_argument("--dir", help="parent directory (overrides AUTO_PROJECT_HOME)")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--install", action="store_true", help="also run trusted local setup")
+    mode.add_argument("--files-only", action="store_true", help="skip dependency installation")
+    parser.add_argument("--dry-run", action="store_true", help="show plan without writing files")
+    args = parser.parse_intermixed_args()
+    if args.template == "doctor":
+        status = inspect_tools()
+        show_checks(status)
+        return 0 if status["git"][0] else 1
+    registry = Registry()
+    if args.template == "list":
+        return list_templates(registry)
+    if args.template == "info":
+        if not args.name:
+            parser.error("info needs a template ID or alias")
+        information(registry.find(args.name))
+        return
+    home = project_home(args.dir)
+    if args.template is None:
+        return interactive_menu(registry, home, args)
+    create(registry.find(args.template), home, args)
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (ValueError, OSError, subprocess.SubprocessError) as exc:
+        sys.exit(f"auto-project: {exc}")
+    except (KeyboardInterrupt, EOFError):
+        sys.exit("\nCancelled.")

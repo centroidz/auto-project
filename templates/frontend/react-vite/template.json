@@ -1,0 +1,33 @@
+{
+  "id": "react-vite",
+  "name": "React + Vite",
+  "category": "frontend",
+  "position": 1,
+  "enabled": true,
+  "version": "1.0.0",
+  "description": "React starter with a Tailwind CSS checklist and Vite development server.",
+  "strategy": "react",
+  "aliases": [
+    "react"
+  ],
+  "runtime": "Node.js",
+  "port": 5173,
+  "source": {
+    "type": "local",
+    "path": "files"
+  },
+  "requirements": {
+    "node": ">=22.12",
+    "npm": ">=10"
+  },
+  "features": [
+    "React",
+    "Vite",
+    "Tailwind CSS"
+  ],
+  "deployment": {
+    "docker": true,
+    "render": true,
+    "github_actions": true
+  }
+}

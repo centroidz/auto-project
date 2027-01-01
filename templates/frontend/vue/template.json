@@ -1,0 +1,7 @@
+{
+  "id": "vue",
+  "name": "Vue.js",
+  "category": "frontend",
+  "position": 4,
+  "enabled": false
+}

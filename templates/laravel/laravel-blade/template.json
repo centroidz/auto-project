@@ -1,0 +1,39 @@
+{
+  "id": "laravel-blade",
+  "name": "Laravel + Blade + Tailwind",
+  "category": "laravel",
+  "position": 4,
+  "enabled": true,
+  "version": "1.0.0",
+  "description": "Laravel 13 web application with Blade, Vite and Tailwind CSS.",
+  "strategy": "laravel",
+  "aliases": [
+    "laravel"
+  ],
+  "runtime": "PHP",
+  "database": "SQLite",
+  "port": 8000,
+  "source": {
+    "type": "git",
+    "url": "https://github.com/laravel/laravel.git",
+    "ref": "13.x"
+  },
+  "requirements": {
+    "php": ">=8.3",
+    "extensions": true,
+    "composer": ">=2.2",
+    "node": ">=22.12",
+    "npm": ">=10"
+  },
+  "features": [
+    "Blade views",
+    "Tailwind CSS",
+    "Vite",
+    "SQLite migrations"
+  ],
+  "deployment": {
+    "docker": true,
+    "render": true,
+    "github_actions": true
+  }
+}

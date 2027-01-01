@@ -1,0 +1,7 @@
+{
+  "id": "django-rest",
+  "name": "Django REST Framework",
+  "category": "python",
+  "position": 3,
+  "enabled": false
+}

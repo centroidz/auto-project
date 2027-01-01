@@ -1,0 +1,7 @@
+{
+  "id": "basic-laravel",
+  "name": "Basic Laravel",
+  "category": "laravel",
+  "position": 1,
+  "enabled": false
+}

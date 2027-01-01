@@ -1,0 +1,7 @@
+{
+  "id": "basic-node",
+  "name": "Basic Node.js",
+  "category": "nodejs",
+  "position": 1,
+  "enabled": false
+}

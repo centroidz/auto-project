@@ -1,0 +1,7 @@
+{
+  "id": "react-fastapi",
+  "name": "React + FastAPI",
+  "category": "fullstack",
+  "position": 2,
+  "enabled": false
+}

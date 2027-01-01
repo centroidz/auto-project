@@ -1,0 +1,7 @@
+{
+  "id": "laravel-inertia",
+  "name": "Laravel + React + Inertia",
+  "category": "laravel",
+  "position": 3,
+  "enabled": false
+}

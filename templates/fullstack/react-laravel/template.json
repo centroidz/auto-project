@@ -1,0 +1,7 @@
+{
+  "id": "react-laravel",
+  "name": "React + Laravel",
+  "category": "fullstack",
+  "position": 3,
+  "enabled": false
+}

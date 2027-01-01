@@ -1,0 +1,7 @@
+[
+  {"id": "laravel", "name": "Laravel"},
+  {"id": "nodejs", "name": "Node.js"},
+  {"id": "python", "name": "Python"},
+  {"id": "frontend", "name": "Frontend"},
+  {"id": "fullstack", "name": "Full Stack"}
+]

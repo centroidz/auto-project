@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: __APP_NAME__
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    autoDeployTrigger: checksPass
+    healthCheckPath: __HEALTH__
+    envVars:
+      - key: PORT
+        value: "8080"

@@ -1,0 +1,7 @@
+{
+  "id": "nestjs",
+  "name": "NestJS",
+  "category": "nodejs",
+  "position": 4,
+  "enabled": false
+}

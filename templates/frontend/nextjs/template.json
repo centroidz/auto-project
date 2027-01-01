@@ -1,0 +1,7 @@
+{
+  "id": "nextjs",
+  "name": "Next.js",
+  "category": "frontend",
+  "position": 3,
+  "enabled": false
+}

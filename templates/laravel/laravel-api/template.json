@@ -1,0 +1,7 @@
+{
+  "id": "laravel-api",
+  "name": "Laravel REST API",
+  "category": "laravel",
+  "position": 2,
+  "enabled": false
+}

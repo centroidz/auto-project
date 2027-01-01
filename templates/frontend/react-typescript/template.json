@@ -1,0 +1,7 @@
+{
+  "id": "react-typescript",
+  "name": "React + TypeScript + Tailwind",
+  "category": "frontend",
+  "position": 2,
+  "enabled": false
+}
