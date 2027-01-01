@@ -43,6 +43,10 @@ class RegistryTest(CliFixture):
         self.assertFalse((self.dest / "another").exists())
 
     def test_navigation_and_disabled_choices(self):
+        for key in ("fullstack/react-express", "nodejs/nestjs"):
+            manifest = self.templates / key / "template.json"
+            data = json.loads(manifest.read_text())
+            manifest.write_text(json.dumps({**data, "enabled": False}))
         report = self.call(self.cli, "--files-only", stdin="x\n5\n1\nb\n2\n2\n:back\nm\n3\n2\n:main\n4\n1\nsite\n\n")
         for text in ("Choose a listed option", "Coming Soon", "React + Express", "Express REST API",
                      "FastAPI REST API", "React + Vite", "system check"):
@@ -59,7 +63,7 @@ class RegistryTest(CliFixture):
     def test_system_tools(self):
         report = self.call(self.cli, stdin="6\n1\n2\n3\nb\n3\n1\n4\nm\n0\n")
         for text in ("System Tools", "system check", "Version: 1.0.0", "express-api",
-                     "fastapi", "Enabled templates: 4", str(self.dest)):
+                     "fastapi", "Enabled templates: 19", str(self.dest)):
             self.assertIn(text, report)
         self.assertFalse(self.dest.exists())
 

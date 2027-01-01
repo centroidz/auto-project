@@ -3,5 +3,26 @@
   "name": "Basic Python",
   "category": "python",
   "position": 1,
-  "enabled": false
+  "enabled": true,
+  "version": "1.0.0",
+  "description": "A small HTTP server built with the Python standard library.",
+  "strategy": "basic-python",
+  "runtime": "Python",
+  "port": 8000,
+  "source": {
+    "type": "local",
+    "path": "files"
+  },
+  "requirements": {
+    "python": ">=3.10"
+  },
+  "features": [
+    "JSON routes",
+    "No pip packages"
+  ],
+  "deployment": {
+    "docker": true,
+    "render": true,
+    "github_actions": true
+  }
 }

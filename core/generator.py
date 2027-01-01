@@ -6,12 +6,60 @@ import subprocess
 import sys
 import tempfile
 
-from .installer import setup, start_command
+from .installer import STRATEGIES, setup, start_command
 from .utils import BASE, output, run, write_new
 
 SHARED = BASE / "shared"
 DOCS = SHARED / "documentation"
 DEPLOY = SHARED / "deployment"
+
+
+# Local layers are fixed by reviewed strategies. Manifests cannot name arbitrary paths.
+API_SOURCES = {
+    "react-express": BASE / "templates/nodejs/express-api/files",
+    "react-fastapi": BASE / "templates/python/fastapi/files",
+    "react-laravel": BASE / "templates/laravel/laravel-api/files",
+}
+
+
+def source_layers(template):
+    """Yield each local source with its destination relative to the project."""
+    if not template.local:
+        return
+    recipe = STRATEGIES[template.strategy]
+    if recipe.profile == "laravel" and template.strategy != "laravel":
+        yield SHARED / "starters/laravel", "."
+    if recipe.client:
+        yield API_SOURCES[template.strategy], "."
+        yield SHARED / "starters/client", "client"
+    yield template.local, "."
+
+
+def validate_snapshot(folder):
+    for path in folder.rglob("*"):
+        if (path.is_symlink() or path.name in (".git", ".gitmodules", ".env")
+                or (path.name.startswith(".env.") and not path.name.endswith(".example")
+                    and path.name not in (".env.testing", ".env.sample"))):
+            raise ValueError(f"Unsupported link, Git metadata or environment file: {path.relative_to(folder)}")
+
+    if not any(path.is_file() for path in folder.rglob("*")):
+        raise ValueError("Empty template source")
+
+
+def copy_source(source, target, ignored):
+    if source.resolve() != source or not source.is_dir():
+        raise ValueError(f"Missing or linked source: {source}")
+
+    def check_collisions(src, names):
+        skipped = ignored(src, names)
+        for name in set(names) - set(skipped):
+            entry = Path(src) / name
+            dest = target / entry.relative_to(source)
+            if entry.is_symlink() or (dest.exists() and not (dest.is_dir() and entry.is_dir())):
+                raise ValueError(f"Unsupported link or conflicting template file: {entry}")
+        return skipped
+
+    shutil.copytree(source, target, dirs_exist_ok=True, ignore=check_collisions, symlinks=True)
 
 
 def snapshot(template, folder):
@@ -27,30 +75,44 @@ def snapshot(template, folder):
         shutil.rmtree(folder / ".git")
         print("  Source commit", revision)
     else:
-        ignored = [".git", "node_modules", "__pycache__", ".venv", "dist", ".env", ".env.production"]
-        if template.strategy in ("node", "python"):
-            ignored.extend(["*.sqlite*", "*.db", "*.db-*"])
-        shutil.copytree(template.local, folder, symlinks=True,
-                        ignore=shutil.ignore_patterns(*ignored))
-    for path in folder.rglob("*"):
-        if (path.is_symlink() or path.name in (".git", ".gitmodules", ".env")
-                or (path.name.startswith(".env.") and not path.name.endswith(".example")
-                    and path.name not in (".env.testing", ".env.sample"))):
-            raise ValueError(f"Unsupported link, Git metadata or environment file: {path.relative_to(folder)}")
+        patterns = [".git", "node_modules", "__pycache__", ".venv", "dist", ".env", ".env.production"]
+        if template.strategy != "custom":
+            patterns.extend([".next", "*.sqlite*", "*.db", "*.db-*"])
+        ignored = shutil.ignore_patterns(*patterns)
+        for source, subdir in source_layers(template):
+            copy_source(source, folder / subdir, ignored)
+    validate_snapshot(folder)
 
-    if not any(path.is_file() for path in folder.rglob("*")):
-        raise ValueError("Empty template source")
+
+def render_image(content, template):
+    recipe = STRATEGIES[template.strategy]
+    if recipe.profile == "laravel":
+        assets = template.strategy in ("laravel", "laravel-inertia")
+        stage = (DEPLOY / "laravel-assets.txt").read_text().rstrip() if assets else ""
+        copy = "COPY --from=assets /app/public/build/ ./public/build/" if assets else ""
+        content = content.replace("__ASSETS__", stage).replace("__COPY_ASSETS__", copy)
+    if recipe.client:
+        stage = (DEPLOY / "client-build.txt").read_text()
+        before, separator, command = content.rpartition("CMD ")
+        if not separator:
+            raise ValueError("Full-stack deployment requires a backend startup command")
+        content = stage + "\n" + before + "COPY --from=client /app/public/app/ ./public/app/\n" + separator + command
+    return content
 
 
 def deployment(folder, name, template):
-    stack = template.strategy
+    recipe = STRATEGIES[template.strategy]
+    stack = recipe.profile
     backend = stack in ("node", "python")
     flags = template.deployment
     if not flags["docker"]:
         return
     for file in (DEPLOY / stack).iterdir():
         if file.is_file():
-            write_new(folder / file.name, file.read_text())
+            text = file.read_text()
+            if file.name == "Dockerfile":
+                text = render_image(text, template)
+            write_new(folder / file.name, text)
     health = "/up" if stack == "laravel" else "/health"
     assets = [(DEPLOY / "compose.yaml", "compose.yaml"), (DEPLOY / "dockerignore", ".dockerignore"),
               (DEPLOY / "DEPLOY.md", "DEPLOY.md")]
@@ -74,11 +136,16 @@ def deployment(folder, name, template):
                 content = content.replace("docker run -d", 'docker run -d -e APP_KEY="base64:$(openssl rand -base64 32)"')
             elif source == "DEPLOY.md":
                 content += (DEPLOY / "laravel-notes.md").read_text()
-        if backend:
+        if recipe.client and source == "dockerignore":
+            content += "client/node_modules\npublic/app\n"
+        if stack == "nextjs" and source == "dockerignore":
+            content += ".next\n"
+        if backend or stack == "django-rest":
             if source == "compose.yaml":
                 content += "    volumes:\n      - data:/app/data\nvolumes:\n  data:\n"
             elif source == "DEPLOY.md":
-                content += (DEPLOY / "api-notes.md").read_text()
+                notes = "api-notes.md" if backend else "django-notes.md"
+                content += (DEPLOY / notes).read_text()
             elif source == "dockerignore":
                 content += "**/*.sqlite*\n**/*.db\n**/*.db-*\n"
         write_new(folder / dest, content)
@@ -87,12 +154,11 @@ def deployment(folder, name, template):
 
 
 def configure(folder, name, template):
-    stack = template.strategy
+    recipe = STRATEGIES[template.strategy]
+    stack = recipe.profile
     if stack == "custom":
         return
-    expected = {"node": ("package.json", "server.mjs"), "react": ("package.json", "index.html"),
-                "python": ("requirements.txt", "main.py"), "laravel": ("artisan",)}
-    for filename in expected[stack]:
+    for filename in recipe.required:
         if not (folder / filename).is_file():
             raise ValueError(f"The {stack} strategy needs {filename} at the source root")
     if stack == "laravel":
@@ -100,10 +166,11 @@ def configure(folder, name, template):
         if (folder / ".github").exists():
             shutil.rmtree(folder / ".github")
     for path in folder.rglob("*"):
-        if path.is_file() and path.suffix in (".json", ".html", ".mjs", ".py", ".jsx"):
+        if path.is_file() and (path.suffix in (".json", ".html", ".mjs", ".py", ".jsx", ".js", ".ts",
+                                              ".tsx", ".vue", ".php") or path.name == ".env.example"):
             raw = path.read_bytes()
-            if b"__APP_NAME__" in raw:
-                path.write_bytes(raw.replace(b"__APP_NAME__", name.encode()))
+            if b"__APP_NAME__" in raw or b"__URL__" in raw:
+                path.write_bytes(raw.replace(b"__APP_NAME__", name.encode()).replace(b"__URL__", template.url.encode()))
     backend = stack in ("node", "python")
     if backend:
         for file in (DOCS / "api").iterdir():
@@ -112,7 +179,11 @@ def configure(folder, name, template):
     deployment(folder, name, template)
     with (folder / ".gitignore").open("a") as f:
         f.write("\n" + (DEPLOY / "gitignore").read_text())
-        if backend:
+        if recipe.client:
+            f.write("public/app/\n")
+        if stack == "nextjs":
+            f.write(".next/\n")
+        if backend or stack == "django-rest":
             f.write("*.sqlite*\n*.db\n*.db-*\n")
     readme = folder / "README.md"
     source_doc = ""
@@ -123,7 +194,14 @@ def configure(folder, name, template):
     guide = (DOCS / "README.md").read_text()
     if not template.deployment["docker"]:
         guide = guide.partition("## Deployment")[0].rstrip() + "\n"
-    guide = guide.replace("__STEPS__", (DOCS / f"{stack}.md").read_text().strip())
+    guide_key = template.strategy
+    if recipe.client:
+        guide_key = "laravel-api" if stack == "laravel" else stack
+    steps = (DOCS / f"{guide_key}.md").read_text().strip()
+    if recipe.client:
+        client = (DOCS / "client.md").read_text().strip()
+        steps = steps.replace("### Start the server", client + "\n\n### Start the server")
+    guide = guide.replace("__STEPS__", steps)
     guide = guide.replace("__PORT__", str(template.port))
     if backend:
         guide = guide.replace("__API__", (DOCS / "products.md").read_text().strip())
@@ -160,6 +238,8 @@ def generate(template, dest, install):
         print("First follow the one-time setup in README.md.")
     print("Start locally:", start_command(template))
     print("Open:", template.url)
-    if stack in ("node", "python"):
+    if STRATEGIES[stack].client:
+        print("React app:", template.url + "/app/")
+    if STRATEGIES[stack].profile in ("node", "python"):
         print("API docs:", template.url + "/docs")
     print("Local instructions: README.md")

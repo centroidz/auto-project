@@ -1,0 +1,5 @@
+body { margin: 0; background: #fff7ee; color: #321f1d; font: 1.1rem/1.7 system-ui; }
+main { max-width: 36rem; margin: 10vh auto; padding: 2rem; overflow-wrap: anywhere; }
+small { letter-spacing: .14em; font-weight: 700; }
+h1 { font-size: 3rem; line-height: 1.1; margin: .5em 0; }
+a { color: #ac351b; }

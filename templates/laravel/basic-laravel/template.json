@@ -3,5 +3,29 @@
   "name": "Basic Laravel",
   "category": "laravel",
   "position": 1,
-  "enabled": false
+  "enabled": true,
+  "version": "1.0.0",
+  "description": "Laravel 13 with a Blade page and no JavaScript build.",
+  "strategy": "basic-laravel",
+  "runtime": "PHP",
+  "port": 8000,
+  "source": {
+    "type": "local",
+    "path": "files"
+  },
+  "requirements": {
+    "php": ">=8.3",
+    "composer": ">=2.2",
+    "extensions": true
+  },
+  "features": [
+    "Blade",
+    "Web routes",
+    "Artisan"
+  ],
+  "deployment": {
+    "docker": true,
+    "render": true,
+    "github_actions": true
+  }
 }

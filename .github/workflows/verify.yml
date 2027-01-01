@@ -17,7 +17,26 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        stack: [node, python, react, laravel]
+        stack:
+          - node
+          - python
+          - react
+          - laravel
+          - basic-node
+          - express-typescript
+          - nestjs
+          - basic-python
+          - django-rest
+          - flask
+          - react-typescript
+          - nextjs
+          - vue
+          - basic-laravel
+          - laravel-api
+          - laravel-inertia
+          - react-express
+          - react-fastapi
+          - react-laravel
     steps:
       - uses: actions/checkout@v6
         with:
@@ -30,7 +49,7 @@ jobs:
           python3 auto-project "$STACK" demo --dir "$RUNNER_TEMP" --files-only
           cd "$RUNNER_TEMP/demo"
           route=/health
-          if [ "$STACK" = laravel ]; then
+          if [[ "$STACK" == *laravel* ]]; then
             route=/up
             printf 'APP_KEY=base64:%s\nAPP_URL=http://127.0.0.1:8080\n' "$(openssl rand -base64 32)" > .env.production
           fi
@@ -39,3 +58,8 @@ jobs:
           trap 'docker compose logs; docker compose down -v' EXIT
           curl -fsS --retry 15 --retry-delay 2 --retry-all-errors --max-time 5 "http://127.0.0.1:8080$route"
           curl -fsS --max-time 10 http://127.0.0.1:8080/ -o /dev/null
+          case "$STACK" in
+            react-express|react-fastapi|react-laravel)
+              curl -fsS --max-time 10 http://127.0.0.1:8080/app/ -o /dev/null
+              ;;
+          esac

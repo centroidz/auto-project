@@ -3,5 +3,28 @@
   "name": "Vue.js",
   "category": "frontend",
   "position": 4,
-  "enabled": false
+  "enabled": true,
+  "version": "1.0.0",
+  "description": "Vue 3 task list with single-file components.",
+  "strategy": "vue",
+  "runtime": "Node.js",
+  "port": 5173,
+  "source": {
+    "type": "local",
+    "path": "files"
+  },
+  "requirements": {
+    "node": ">=22.12",
+    "npm": ">=10"
+  },
+  "features": [
+    "Vite",
+    "Composition API",
+    "Reactive state"
+  ],
+  "deployment": {
+    "docker": true,
+    "render": true,
+    "github_actions": true
+  }
 }

@@ -3,5 +3,30 @@
   "name": "Django REST Framework",
   "category": "python",
   "position": 3,
-  "enabled": false
+  "enabled": true,
+  "version": "1.0.0",
+  "description": "Django REST Framework products API with SQLite.",
+  "strategy": "django-rest",
+  "runtime": "Python",
+  "port": 8000,
+  "source": {
+    "type": "local",
+    "path": "files"
+  },
+  "requirements": {
+    "python": ">=3.10",
+    "venv": true,
+    "sqlite": ">=3.35"
+  },
+  "features": [
+    "Product CRUD",
+    "Migrations",
+    "Filtering and pagination"
+  ],
+  "deployment": {
+    "docker": true,
+    "render": true,
+    "github_actions": true
+  },
+  "database": "SQLite"
 }

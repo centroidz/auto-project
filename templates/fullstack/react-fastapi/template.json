@@ -3,5 +3,33 @@
   "name": "React + FastAPI",
   "category": "fullstack",
   "position": 2,
-  "enabled": false
+  "enabled": true,
+  "version": "1.0.0",
+  "description": "React inventory manager served by the FastAPI products API.",
+  "strategy": "react-fastapi",
+  "runtime": "Python + Node.js",
+  "port": 8000,
+  "source": {
+    "type": "local",
+    "path": "files"
+  },
+  "requirements": {
+    "python": ">=3.10",
+    "venv": true,
+    "node": ">=22.12",
+    "npm": ">=10",
+    "sqlite": ">=3.35"
+  },
+  "features": [
+    "Product CRUD",
+    "React",
+    "Swagger",
+    "Vite"
+  ],
+  "deployment": {
+    "docker": true,
+    "render": true,
+    "github_actions": true
+  },
+  "database": "SQLite"
 }

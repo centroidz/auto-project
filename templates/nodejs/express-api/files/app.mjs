@@ -29,6 +29,8 @@ export function makeServer(settings = config) {
   app.route('/').get((req, res) => res.json({ service: name, version: 1 })).all(allow('GET, HEAD, OPTIONS'));
   app.route('/health').get((req, res) => res.json({ status: 'ok' })).all(allow('GET, HEAD, OPTIONS'));
 
+  app.use('/app', express.static('public/app'));
+
   const spec = openapi(name);
   app.get('/openapi.json', (req, res) => res.json(spec));
   app.use('/docs', swagger.serveFiles(spec), swagger.setup(spec));

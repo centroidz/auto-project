@@ -2,7 +2,7 @@
 import os
 
 from .dependencies import inspect_tools, show_checks
-from .generator import generate
+from .generator import generate, source_layers
 from .utils import BASE, NAME
 
 DEPLOY_LABELS = {"docker": "Docker deployment template", "render": "Render Blueprint",
@@ -65,7 +65,7 @@ def create(item, home, args, interactive=False):
             error = "Use 1–50 lowercase letters, digits and single internal hyphens. Start with a letter."
         elif os.path.lexists(dest):
             error = f"Destination already exists: {dest}"
-        elif item.local and dest.is_relative_to(item.local):
+        elif any(dest.is_relative_to(source) for source, _ in source_layers(item)):
             raise ValueError("Destination cannot be inside the template source")
         else:
             break

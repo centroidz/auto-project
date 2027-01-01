@@ -1,0 +1,6 @@
+{
+  "name": "__APP_NAME__",
+  "private": true,
+  "type": "module",
+  "scripts": {"start": "node server.mjs", "dev": "node --watch server.mjs", "test": "node --test"}
+}

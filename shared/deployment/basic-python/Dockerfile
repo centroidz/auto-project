@@ -1,0 +1,8 @@
+FROM python:3.12-slim
+ENV HOST=0.0.0.0 PORT=8080 PYTHONDONTWRITEBYTECODE=1
+WORKDIR /app
+COPY . .
+USER 10001
+RUN python -m unittest
+EXPOSE 8080
+CMD ["python","main.py"]

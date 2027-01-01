@@ -3,5 +3,28 @@
   "name": "Flask",
   "category": "python",
   "position": 4,
-  "enabled": false
+  "enabled": true,
+  "version": "1.0.0",
+  "description": "Flask application factory and JSON routes.",
+  "strategy": "flask",
+  "runtime": "Python",
+  "port": 5000,
+  "source": {
+    "type": "local",
+    "path": "files"
+  },
+  "requirements": {
+    "python": ">=3.10",
+    "venv": true
+  },
+  "features": [
+    "Blueprints",
+    "Greeting endpoint",
+    "Test client"
+  ],
+  "deployment": {
+    "docker": true,
+    "render": true,
+    "github_actions": true
+  }
 }

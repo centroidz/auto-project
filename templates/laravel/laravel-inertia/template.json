@@ -3,5 +3,31 @@
   "name": "Laravel + React + Inertia",
   "category": "laravel",
   "position": 3,
-  "enabled": false
+  "enabled": true,
+  "version": "1.0.0",
+  "description": "Laravel 13 with server-provided props and React navigation.",
+  "strategy": "laravel-inertia",
+  "runtime": "PHP + Node.js",
+  "port": 8000,
+  "source": {
+    "type": "local",
+    "path": "files"
+  },
+  "requirements": {
+    "php": ">=8.3",
+    "composer": ">=2.2",
+    "extensions": true,
+    "node": ">=22.12",
+    "npm": ">=10"
+  },
+  "features": [
+    "Inertia",
+    "React",
+    "Vite"
+  ],
+  "deployment": {
+    "docker": true,
+    "render": true,
+    "github_actions": true
+  }
 }

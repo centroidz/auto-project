@@ -3,5 +3,31 @@
   "name": "React + Express",
   "category": "fullstack",
   "position": 1,
-  "enabled": false
+  "enabled": true,
+  "version": "1.0.0",
+  "description": "React inventory manager served by the Express products API.",
+  "strategy": "react-express",
+  "runtime": "Node.js",
+  "port": 3000,
+  "source": {
+    "type": "local",
+    "path": "files"
+  },
+  "requirements": {
+    "node": ">=22.13",
+    "npm": ">=10",
+    "node-sqlite": true
+  },
+  "features": [
+    "Product CRUD",
+    "React",
+    "Swagger",
+    "Vite"
+  ],
+  "deployment": {
+    "docker": true,
+    "render": true,
+    "github_actions": true
+  },
+  "database": "SQLite"
 }

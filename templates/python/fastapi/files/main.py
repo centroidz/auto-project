@@ -1,6 +1,8 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
 import documentation as docs
 from config import Settings
@@ -39,6 +41,9 @@ def create_app(settings: Settings | None = None):
     app.get("/", responses={200: docs.sample(index()), **docs.errors()})(index)
     app.get("/health", responses={200: docs.sample(health()), **docs.errors()})(health)
     app.include_router(routes.router)
+    client = Path(__file__).parent / "public/app"
+    if (client / "index.html").is_file():
+        app.mount("/app", StaticFiles(directory=client, html=True), name="client")
     app.state.allowed = {
         routes.prefix: routes.collection_methods,
         routes.prefix + "/{id}": routes.item_methods,
